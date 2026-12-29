@@ -1,12 +1,12 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import joblib
-import numpy as np
+from pathlib import Path
 
 app = FastAPI(title="Password Strength API")
 
 # Load trained pipeline:
-model = joblib.load("models/lr_password_model.pkl")
+model = joblib.load(Path(__file__).resolve().parents[1] / "models/lr_password_pipeline.pkl")
 
 # Mapping the Labels:]
 LABEL_MAP = {
@@ -18,7 +18,7 @@ LABEL_MAP = {
 
 # Request schema:
 class PasswordRequest(BaseModel):
-    password: str
+    password: str = Field(min_length=1, max_length=256)
 
 
 @app.get("/")
@@ -31,10 +31,9 @@ def predict_strength(request: PasswordRequest):
     password = request.password
     prediction = model.predict([password])[0]
     probabilities = model.predict_proba([password])[0]
-    confidence = float(np.max(probabilities))
+    confidence = float(max(probabilities))
 
     return {
-        "password": password,
         "strength": LABEL_MAP[prediction],
         "confidence": round(confidence, 3),
     }

@@ -1,5 +1,10 @@
 # 🔐 Password Strength Classifier using Machine Learning
 
+**[Live Demo](https://ishank2301.github.io/Password-Strength-Checker-Using-ML/)**
+
+Use fictional examples only. The browser uses a separate scikit-learn logistic regression model on six counts from the first 50,000 eligible rows. This demonstrates dataset labels, not real-world password security. It never submits the input. Serve `web/` with `python -m http.server 8000 --directory web` and retrain with `python train_browser.py` after installing scikit-learn. No environment variables are needed. Deploy only `web/`. Keep the separate FastAPI and Streamlit versions local and use only trusted model files.
+
+
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue?style=flat-square&logo=python)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange?style=flat-square&logo=scikit-learn)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
