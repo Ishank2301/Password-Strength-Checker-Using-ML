@@ -1,5 +1,17 @@
 # 🔐 Password Strength Classifier using Machine Learning
 
+## Server deployment
+
+Use fictional examples only. The browser sends six character counts and never transmits the input string. SQLite stores daily totals for up to 31 days. It does not store individual requests or responses.
+
+Use Python 3.12. Run `python -m pip install -r requirements-api.txt`, then `python -m uvicorn service:app --no-access-log`. Visit [the client](http://127.0.0.1:8000/) and [database health](http://127.0.0.1:8000/api/health). The client uses same-origin API routes. It has no offline fallback.
+
+For hosting, build `Dockerfile.service` and mount a writable persistent volume at `/data` owned by UID 10001. Set `APP_DB` to the database path and `PORT` to the listening port. Use HTTPS, enforce a request body limit and rate limits at the proxy, disable request body logging, and keep separate storage per environment. No credentials belong in client files.
+
+## Legacy browser version and training notes
+
+The previous Pages link below serves the static version. It is separate from the server build.
+
 **[Live Demo](https://ishank2301.github.io/Password-Strength-Checker-Using-ML/)**
 
 Use fictional examples only. The browser uses a separate scikit-learn logistic regression model on six counts from the first 50,000 eligible rows. This demonstrates dataset labels, not real-world password security. It never submits the input. Serve `web/` with `python -m http.server 8000 --directory web` and retrain with `python train_browser.py` after installing scikit-learn. No environment variables are needed. Deploy only `web/`. Keep the separate FastAPI and Streamlit versions local and use only trusted model files.
