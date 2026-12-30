@@ -1,6 +1,12 @@
 # 🔐 Password Strength Classifier using Machine Learning
 
-## Server deployment
+**[Live application](https://ishank-label-explorer.vercel.app/)** · [Database health](https://ishank-label-explorer.vercel.app/api/health)
+
+The production client calls FastAPI on its own HTTPS origin. It reads the indexed trained model from an immutable SQLite database. The hosted release stores no submissions or predictions. Refresh the database by rebuilding the release when the source changes. No environment credentials are needed.
+
+Install `requirements-api.txt`, run `python prepare_release.py ../server-release` with a new destination, then run `python -m uvicorn main:app` from that directory to preview. Deploy only that directory to the existing Vercel project. The database, client and API ship together.
+
+## Self-hosted service
 
 Use fictional examples only. The browser sends six character counts and never transmits the input string. SQLite stores daily totals for up to 31 days. It does not store individual requests or responses.
 
@@ -12,7 +18,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 The previous Pages link below serves the static version. It is separate from the server build.
 
-**[Live Demo](https://ishank2301.github.io/Password-Strength-Checker-Using-ML/)**
+**[Static version](https://ishank2301.github.io/Password-Strength-Checker-Using-ML/)**
 
 Use fictional examples only. The browser uses a separate scikit-learn logistic regression model on six counts from the first 50,000 eligible rows. This demonstrates dataset labels, not real-world password security. It never submits the input. Serve `web/` with `python -m http.server 8000 --directory web` and retrain with `python train_browser.py` after installing scikit-learn. No environment variables are needed. Deploy only `web/`. Keep the separate FastAPI and Streamlit versions local and use only trusted model files.
 
