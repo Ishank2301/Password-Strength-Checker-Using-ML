@@ -18,7 +18,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 The previous Pages link below serves the static version. It is separate from the server build.
 
-**[Static version](https://ishank2301.github.io/Password-Strength-Checker-Using-ML/)**
+**Local offline edition**
 
 Use fictional examples only. The browser uses a separate scikit-learn logistic regression model on six counts from the first 50,000 eligible rows. This demonstrates dataset labels, not real-world password security. It never submits the input. Serve `web/` with `python -m http.server 8000 --directory web` and retrain with `python train_browser.py` after installing scikit-learn. No environment variables are needed. Deploy only `web/`. Keep the separate FastAPI and Streamlit versions local and use only trusted model files.
 
