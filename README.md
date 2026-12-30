@@ -1,6 +1,6 @@
 # 🔐 Password Strength Classifier using Machine Learning
 
-**[Live application](https://ishank-label-explorer.vercel.app/)** · [Database health](https://ishank-label-explorer.vercel.app/api/health)
+**[Live Demo](https://ishank-label-explorer.vercel.app/)** · [Database health](https://ishank-label-explorer.vercel.app/api/health)
 
 The production client calls FastAPI on its own HTTPS origin. It reads the indexed trained model from an immutable SQLite database. The hosted release stores no submissions or predictions. Refresh the database by rebuilding the release when the source changes. No environment credentials are needed.
 
