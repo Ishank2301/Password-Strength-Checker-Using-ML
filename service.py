@@ -9,11 +9,19 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 ROOT = Path(__file__).resolve().parent
 DB = Path(os.environ.get("APP_DB", ROOT / "application.sqlite3"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_payload(request, error):
+    # Framework validation details can include a complete copy of the input.
+    return JSONResponse({"detail": "Invalid request body"}, status_code=422)
 
 
 def connect():
@@ -53,16 +61,21 @@ model = json.loads((ROOT / "web/model.json").read_text(encoding="utf-8"))
 
 
 class Request(BaseModel):
-    features: list[float] = Field(min_length=6, max_length=6)
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    features: list[int] = Field(min_length=6, max_length=6)
 
 
 @app.post("/api/predict")
 def predict(data: Request):
     x = data.features
-    if any(not math.isfinite(v) or v < 0 or v > 128 for v in x):
-        raise HTTPException(422, "Invalid features")
-    if not any(x):
-        raise HTTPException(422, "Missing features")
+    length, lower, upper, digits, other, distinct = x
+    groups = (lower, upper, digits, other)
+    # Printable ASCII has 26 lowercase, 26 uppercase, 10 digits and 33 others.
+    minimum = sum(count > 0 for count in groups)
+    maximum = sum(min(count, size) for count, size in zip(groups, (26, 26, 10, 33)))
+    if (not 1 <= length <= 128 or min(groups) < 0 or sum(groups) != length
+            or not minimum <= distinct <= maximum):
+        raise HTTPException(422, "Inconsistent character counts")
     scores = [bias + sum(w * v for w, v in zip(weights, x))
               for weights, bias in zip(model["weights"], model["bias"])]
     top = max(scores)

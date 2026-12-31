@@ -8,7 +8,7 @@ shutil.copytree(src/'client',out/'client')
 shutil.copyfile(src/'requirements-api.txt',out/'requirements.txt')
 db = out/'catalog.db'
 code = (src/'service.py').read_text(encoding='utf8')
-code = code.replace('return sqlite3.connect(DB, timeout=10)', 'return sqlite3.connect("file:" + str(ROOT / "catalog.db") + "?immutable=1&mode=ro", uri=True)')
+code = code.replace('return sqlite3.connect(DB, timeout=10)', 'return sqlite3.connect((ROOT / "catalog.db").as_uri() + "?immutable=1&mode=ro", uri=True)')
 # Store trained coefficients in indexed SQL tables. Never store individual submissions.
 model = json.loads((src/"web/model.json").read_text(encoding="utf8"))
 conn = sqlite3.connect(db)
