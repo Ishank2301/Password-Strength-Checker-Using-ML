@@ -6,6 +6,15 @@ The production client calls FastAPI on its own HTTPS origin. It reads the indexe
 
 Install `requirements-api.txt`, run `python prepare_release.py ../server-release` with a new destination, then run `python -m uvicorn main:app` from that directory to preview. Deploy only that directory to the existing Vercel project. The database, client and API ship together.
 
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work in delivery order
+
+1. Enforce the counts-only contract and clear stale results.
+2. Keep the public image free of raw data and serialized pipelines.
+3. Benchmark label agreement and monitor failures without retaining inputs.
+4. Show a transparent counts preview for fictional examples.
+
 ## Self-hosted service
 
 Use fictional examples only. The browser sends six character counts and never transmits the input string. SQLite stores daily totals for up to 31 days. It does not store individual requests or responses.
@@ -16,7 +25,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 ## Legacy browser version and training notes
 
-The previous Pages link below serves the static version. It is separate from the server build.
+The former Pages address redirects to the hosted service. Run the older offline client locally from `web/`.
 
 **Local offline edition**
 
@@ -49,6 +58,8 @@ Use fictional examples only. The browser uses a separate scikit-learn logistic r
 ---
 
 ## 🧠 Overview
+
+The following sections describe the separate local research pipelines. Only the six-count label model is exposed by the live service.
 
 Password security is a critical component of digital safety. This project builds a supervised machine learning model trained on 670,000 real-world passwords to predict password strength. It leverages **character-level TF-IDF vectorization** to extract meaningful patterns from raw password strings and feeds them into classification models.
 
@@ -170,80 +181,11 @@ X_test_vec  = vectorizer.transform(X_test)
 ---
 
 ## 📁 Project Structure
-Create the Project Folder Structure
 
-From your terminal inside Projects_ALL:
- 
----mkdir password-strength-ml 
----cd password-strength-ml
-
-Now create folders:
- 
----mkdir data 
----mkdir data/raw 
----mkdir data/processed
- 
----mkdir notebooks
- 
----mkdir src 
----mkdir src/data 
----mkdir src/features 
----mkdir src/models 
----mkdir src/utils
- 
----mkdir models 
----mkdir config 
----mkdir tests
- 
----mkdir api 
----mkdir ui
-
-Now create files:
- 
----touch README.md 
----touch requirements.txt 
----touch main.py 
----touch .gitignore
- 
----touch config/config.yaml
- 
----touch src/data/preprocess.py 
----touch src/features/features.py 
----touch src/models/train.py 
----touch src/models/evaluate.py 
----touch src/models/predict.py 
----touch src/utils/helper.py
- 
----touch tests/test_pipeline.py
- 
----touch api/app.py 
----touch ui/app.py
-
-Final structure becomes:
-
-password-strength-ml
-│
-├── api
-│   └── app.py
-│
-├── ui
-│   └── app.py
-│
-├── data
-│   ├── raw
-│   └── processed
-│
-├── notebooks
-│
-├── src
-│   ├── data
-│   ├── features
-│   ├── models
-│   └── utils
-│
-├── models
-├── config
-├── test ---
+- `client/app.js` constructs a six-count request. `service.py` validates the array and scores it.
+- `train_browser.py` creates `web/model.json`. `prepare_release.py` packages the hosted API.
+- `src/models/train.py` and `src/models/predict.py` implement the separate local TF-IDF pipelines.
+- `api/app.py` and `ui/app.py` belong to the local model experiments. Keep those endpoints private.
 
 ## 🚀 Getting Started
 
@@ -256,8 +198,8 @@ password-strength-ml
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/password-strength-ml.git
-cd password-strength-ml
+git clone https://github.com/Ishank2301/Password-Strength-Checker-Using-ML.git
+cd Password-Strength-Checker-Using-ML
 
 # 2. Create a virtual environment (recommended)
 python -m venv venv
@@ -270,55 +212,15 @@ pip install -r requirements.txt
 
 ### Running the Project
 
-```bash
-# Train models
-python src/train.py
-
-# Evaluate performance
-python src/evaluate.py
-
-# Predict password strength interactively
-python src/predict.py
-```
-
----
+For the hosted model follow the release instructions above. For separate local experiments, `python src/models/train.py` reads `data/processed/password_features.csv` and writes fitted pipelines to `models/`. Rebuild only from authorized data in an isolated environment. Back up any existing artifacts first.
 
 ## 📈 Results
 
-| Model                    | Accuracy | Precision | Recall | F1-Score |
-|--------------------------|----------|-----------|--------|----------|
-| Logistic Regression      | ~X%      | ~X%       | ~X%    | ~X%      |
-| Gradient Boosting        | ~X%      | ~X%       | ~X%    | ~X%      |
-
-> ⚠️ Replace the placeholder values above with your actual results after training.
-
----
+Report held-out metrics separately for each pipeline. The hosted label model uses aggregated counts, while the local pipelines consume strings. Their outputs describe dataset classes only.
 
 ## 🖥️ Usage
 
-Run the interactive password checker:
-
-```bash
-python src/predict.py
-```
-
-**Example:**
-
-```
-Enter a password: MyDog$Name2024!
-Predicted Strength: Strong 💪
-```
-
-You can also use it programmatically:
-
-```python
-from src.predict import predict_strength
-
-result = predict_strength("hello123")
-print(result)  # Output: "Medium"
-```
-
----
+Use `python src/models/predict.py` with trusted, locally trained artifacts and fictional examples. Never enter a real credential. Do not publish the source CSV, interactive inputs or serialized research models with the hosted service.
 
 ## 📦 Dependencies
 
