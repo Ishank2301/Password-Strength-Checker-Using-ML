@@ -1,0 +1,22 @@
+services:
+  activity:
+    profiles: [activity]
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      target: activity
+    volumes: [activity:/data]
+    read_only: true
+    tmpfs: [/tmp]
+    ports: ["127.0.0.1:8000:8000"]
+  immutable:
+    profiles: [immutable]
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      target: immutable
+    read_only: true
+    tmpfs: [/tmp]
+    ports: ["127.0.0.1:8001:8000"]
+volumes:
+  activity: {}

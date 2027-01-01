@@ -23,10 +23,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Separate local research from the public service**
 
-- [ ] Convert `Dockerfile.service` to a multi-stage build. Copy only the counts model, client, Python service and runtime dependencies. Exclude training data, notebooks, serialized pipelines and the separate local application from the Docker build context.
-- [ ] Add Docker Compose profiles for a disposable writable activity store and an immutable release. Run Ruff, `python test_service.py` with HTTPX, the tests in `tests/test_pipeline.py` and a browser network-payload assertion in GitHub Actions.
+- [x] Convert `Dockerfile.service` to a multi-stage build. Copy only the counts model, client, Python service and runtime dependencies. Exclude training data, notebooks, serialized pipelines and the separate local application from the Docker build context.
+- [x] Add Docker Compose profiles for a disposable writable activity store and an immutable release. Run Ruff, `python test_service.py` with HTTPX, the tests in `tests/test_pipeline.py` and a browser network-payload assertion in GitHub Actions.
 
 **Exit check** — Inspect the output of `prepare_release.py` before Vercel preview. Verify SQLite reads, no input persistence and no local raw-input endpoint. Roll back the entire release if any unexpected payload or file is detected.
+
+**Phase 2 delivery** — See [container release](README.md#container-release) for reproducible checks, deployment gates and rollback.
 
 ## Phase 3 · Observability and benchmarking
 

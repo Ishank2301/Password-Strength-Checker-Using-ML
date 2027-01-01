@@ -1,0 +1,11 @@
+**
+!requirements-api.txt
+!service.py
+!prepare_release.py
+!client/
+client/**
+!client/index.html
+!client/app.js
+!web/
+web/**
+!web/model.json

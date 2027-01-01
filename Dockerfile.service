@@ -1,10 +1,31 @@
-FROM python:3.12-slim
-WORKDIR /srv/app
+FROM python:3.12-slim AS wheels
+WORKDIR /build
 COPY requirements-api.txt .
-RUN pip install --no-cache-dir -r requirements-api.txt && mkdir /data && chown 10001 /data
-COPY service.py ./
-COPY client/ client/
+RUN pip wheel --wheel-dir /wheels -r requirements-api.txt
+
+FROM python:3.12-slim AS source
+WORKDIR /src
+COPY service.py prepare_release.py requirements-api.txt  ./
 COPY web/model.json web/
+COPY client/ client/
+RUN python prepare_release.py /release
+
+FROM python:3.12-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN --mount=type=bind,from=wheels,source=/wheels,target=/wheels pip install --no-index --no-cache-dir /wheels/*.whl
+EXPOSE 8000
+HEALTHCHECK --interval=10s --timeout=4s --start-period=10s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"
+USER 10001:10001
+
+FROM runtime AS immutable
+COPY --from=source /release/ ./
+CMD ["python","-m","uvicorn","main:app","--host","0.0.0.0","--port","8000","--no-access-log"]
+
+FROM runtime AS activity
+USER root
+RUN mkdir /data && chown 10001:10001 /data
+COPY --from=source /src/ ./
 ENV APP_DB=/data/application.sqlite3
-USER 10001
-CMD ["sh","-c","exec python -m uvicorn service:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]
+USER 10001:10001
+CMD ["python","-m","uvicorn","service:app","--host","0.0.0.0","--port","8000","--no-access-log"]
