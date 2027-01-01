@@ -12,10 +12,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Constrain the request to counts**
 
-- [ ] `service.py` checks six numeric ranges. Require integers, reject extra fields and validate the relationships among length, lowercase, uppercase, digits, other characters and distinct count. Mirror these rules in the release build.
-- [ ] In `client/app.js`, put cancellation and result clearing inside the input handler. The current unbraced assignment clears the result at setup time. Verify that editing a completed example removes its previous label.
+- [x] `service.py` checks six numeric ranges. Require integers, reject extra fields and validate the relationships among length, lowercase, uppercase, digits, other characters and distinct count. Mirror these rules in the release build.
+- [x] In `client/app.js`, put cancellation and result clearing inside the input handler. The current unbraced assignment clears the result at setup time. Verify that editing a completed example removes its previous label.
 
 **Exit check** — Using fictional examples only, test that the request body contains six counts and no source string. Reject inconsistent counts and extra fields. Clear must remove text, cancel the active request and prevent any delayed response from repainting.
+
+**Phase 1 verification** — Enforced integer counts and cross-field constraints and cleared delayed results after edits. Source and packaged contracts, API smoke tests and live Chrome.
 
 ## Phase 2 · Production infrastructure and CI/CD
 
